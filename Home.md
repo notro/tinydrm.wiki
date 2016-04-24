@@ -11,7 +11,7 @@ Progress: [issue #2](https://github.com/notro/tinydrm/issues/2)
 
 Only one display is supported so far: [Adafruit PiTFT 2.8"](https://www.adafruit.com/products/1601)
 
-Apply the latest patchset from [issue #2](https://github.com/notro/tinydrm/issues/2). It will only apply cleanly on 4.6.
+Apply the latest patchset from [issue #2](https://github.com/notro/tinydrm/issues/2). It will only apply cleanly on 4.5.
 
 Enable the following kernel config options:
 ```
