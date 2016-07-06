@@ -1,7 +1,7 @@
 tinydrm aims to be a DRM version of [drivers/staging/fbtft](http://lxr.free-electrons.com/source/drivers/staging/fbtft/).  
 It will live in [drivers/gpu/drm](http://lxr.free-electrons.com/source/drivers/gpu/drm/)/tinydrm and have fbdev support.
 
-No new fbdev drivers are accepted so [fbtft](https://github.com/notro/fbtft/wiki/Development) is a dead end.
+No new fbdev drivers are accepted so fbtft is a [dead end](https://github.com/notro/fbtft/wiki/Development).
 
 This repo is really just a backup of my development repo, so not much use to anybody else.
 
