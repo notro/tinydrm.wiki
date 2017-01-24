@@ -7,23 +7,23 @@ This repo is really just a backup of my development repo, so not much use to any
 
 Progress: [issue #2](https://github.com/notro/tinydrm/issues/2)
 
-**How do I test tinydrm even though it's not finished?**
+**How do I test tinydrm?**
 
-Only one display is supported so far: [Adafruit PiTFT 2.8"](https://www.adafruit.com/products/1601)
+Only two "known" displays are supported so far: [Watterott RPi-Display](https://github.com/watterott/RPi-Display) and [Adafruit PiTFT 2.8"](https://www.adafruit.com/products/1601) since they both have a MI0283QT display panel for which there is a driver.
 
-Apply the latest patchset from [issue #2](https://github.com/notro/tinydrm/issues/2). It will only apply cleanly on 4.5.
+Apply the latest patchset from [issue #2](https://github.com/notro/tinydrm/issues/2). It will only apply cleanly on linux-next.
 
 Enable the following kernel config options:
 ```
 CONFIG_DRM
 CONFIG_DRM_TINYDRM
-CONFIG_TINYDRM_ADAFRUIT_TFT
+CONFIG_TINYDRM_MI0283QT
 ```
 
-This is the Device Tree overlay I use with Raspberry Pi:
+This is the Device Tree overlay I use with rpi-display on Raspberry Pi:
 ```
 /*
- * Device Tree overlay for pitft by Adafruit
+ * Device Tree overlay for rpi-display by Watterott
  *
  */
 
@@ -51,10 +51,9 @@ This is the Device Tree overlay I use with Raspberry Pi:
 	fragment@1 {
 		target = <&gpio>;
 		__overlay__ {
-			pitft_pins: pitft_pins {
-				brcm,pins = <24 25>;
-				brcm,function = <0 1>; /* in out */
-				brcm,pull = <2 0>; /* pullup none */
+			rpi_display_pins: rpi_display_pins {
+				brcm,pins = <18 23 24 25>;
+				brcm,function = <1 1 1 0>; /* out out out in */
 			};
 		};
 	};
@@ -66,52 +65,29 @@ This is the Device Tree overlay I use with Raspberry Pi:
 			#address-cells = <1>;
 			#size-cells = <0>;
 
-			pitft: pitft@0{
-				compatible = "adafruit,pitft1601", "adafruit,tft1601";
+			rpidisplay: rpi-display@0{
+				compatible = "multi-inno,mi0283qt";
 				reg = <0>;
 				pinctrl-names = "default";
-				pinctrl-0 = <&pitft_pins>;
+				pinctrl-0 = <&rpi_display_pins>;
 
 				spi-max-frequency = <32000000>;
 				rotation = <0>;
-				dc-gpios = <&gpio 25 0>;
+				reset-gpios = <&gpio 23 0>;
+				dc-gpios = <&gpio 24 0>;
 				backlight = <&backlight>;
 			};
 
-			pitft_ts@1 {
-				#address-cells = <1>;
-				#size-cells = <0>;
-				compatible = "st,stmpe610";
+			rpi-display-ts@1 {
+				compatible = "ti,ads7846";
 				reg = <1>;
 
-				spi-max-frequency = <500000>;
-				irq-gpio = <&gpio 24 0x2>; /* IRQF_TRIGGER_FALLING */
-				interrupts = <24 2>; /* high-to-low edge triggered */
+				spi-max-frequency = <2000000>;
+				interrupts = <25 2>; /* high-to-low edge triggered */
 				interrupt-parent = <&gpio>;
-				interrupt-controller;
-
-				stmpe_touchscreen {
-					compatible = "st,stmpe-ts";
-					st,sample-time = <4>;
-					st,mod-12b = <1>;
-					st,ref-sel = <0>;
-					st,adc-freq = <2>;
-					st,ave-ctrl = <3>;
-					st,touch-det-delay = <4>;
-					st,settling = <2>;
-					st,fraction-z = <7>;
-					st,i-drive = <0>;
-				};
-
-				stmpe_gpio: stmpe_gpio {
-					#gpio-cells = <2>;
-					compatible = "st,stmpe-gpio";
-					/*
-					 * only GPIO2 is wired/available
-					 * and it is wired to the backlight
-					 */
-					st,norequest-mask = <0x7b>;
-				};
+				pendown-gpio = <&gpio 25 0>;
+				ti,x-plate-ohms = /bits/ 16 <60>;
+				ti,pressure-max = /bits/ 16 <255>;
 			};
 		};
 	};
@@ -121,14 +97,15 @@ This is the Device Tree overlay I use with Raspberry Pi:
 		__overlay__ {
 			backlight: backlight {
 				compatible = "gpio-backlight";
-				gpios = <&stmpe_gpio 2 0>;
+				gpios = <&gpio 18 0>;
 			};
 		};
 	};
 
 	__overrides__ {
-		speed =   <&pitft>,"spi-max-frequency:0";
-		rotation =  <&pitft>,"rotation:0";
+		speed = <&rpidisplay>,"spi-max-frequency:0";
+		rotation = <&rpidisplay>,"rotation:0";
+		format = <&rpidisplay>,"format";
 	};
 };
 
