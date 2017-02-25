@@ -1,17 +1,16 @@
-tinydrm aims to be a DRM version of [drivers/staging/fbtft](http://lxr.free-electrons.com/source/drivers/staging/fbtft/).  
-It will live in [drivers/gpu/drm](http://lxr.free-electrons.com/source/drivers/gpu/drm/)/tinydrm and have fbdev support.
+[tinydrm](https://github.com/torvalds/linux/tree/master/drivers/gpu/drm/tinydrm) is a DRM helper library for tiny displays.
 
-No new fbdev drivers are accepted so fbtft is a [dead end](https://github.com/notro/fbtft/wiki/Development).
+It provides a foundation for converting the [fbtft](https://github.com/notro/fbtft/wiki) drivers in [drivers/staging/fbtft](http://lxr.free-electrons.com/source/drivers/staging/fbtft/) to DRM.
 
-This repo is really just a backup of my development repo, so not much use to anybody else.
+tinydrm is also backported to 4.9: https://github.com/notro/linux/tree/tinydrm-49 (I dropped suspend/resume since that won't be used on the Pi)
 
-Progress: [issue #2](https://github.com/notro/tinydrm/issues/2)
+This github [repo](https://github.com/notro/tinydrm) will contain [out-of-tree](https://www.kernel.org/doc/Documentation/kbuild/modules.txt) drivers.
+
+Announcements are made in [Issue #2](https://github.com/notro/tinydrm/issues/2)
 
 **How do I test tinydrm?**
 
 Only two "known" displays are supported so far: [Watterott RPi-Display](https://github.com/watterott/RPi-Display) and [Adafruit PiTFT 2.8"](https://www.adafruit.com/products/1601) since they both have a MI0283QT display panel for which there is a driver.
-
-Apply the latest patchset from [issue #2](https://github.com/notro/tinydrm/issues/2). It will only apply cleanly on linux-next.
 
 Enable the following kernel config options:
 ```
