@@ -1,3 +1,5 @@
+(anyone with a github account can edit these pages, please contribute)
+
 [tinydrm](https://github.com/torvalds/linux/tree/master/drivers/gpu/drm/tinydrm) is a DRM helper library for tiny displays.
 
 It provides a foundation for converting the [fbtft](https://github.com/notro/fbtft/wiki) drivers in [drivers/staging/fbtft](http://lxr.free-electrons.com/source/drivers/staging/fbtft/) to DRM.
