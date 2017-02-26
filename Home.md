@@ -14,7 +14,7 @@ Announcements are made in [Issue #2](https://github.com/notro/tinydrm/issues/2)
 
 Only two "known" displays are supported so far: [Watterott RPi-Display](https://github.com/watterott/RPi-Display) and [Adafruit PiTFT 2.8"](https://www.adafruit.com/products/1601) since they both have a MI0283QT display panel for which there is a driver.
 
-In contrast to fbtft, a tinydrm driver won't enable the display until something is actually driving it. If it is driven from the drm side and the application closes, it falls back to fbdev. It can also be used solely with fbdev.
+In contrast to fbtft, a tinydrm driver won't enable the display until something is actually driving it. If it is driven from the drm side and the application closes, it falls back to fbdev. It can also be used solely through fbdev.
 
 Enable the following kernel config options:
 ```
