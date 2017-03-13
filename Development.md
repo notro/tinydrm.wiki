@@ -1,9 +1,3 @@
-struct tinydrm_panel
---------------------
-
-I'm working on an abstraction that I hope to get merged in some form: [tinydrm-panel.h](https://github.com/notro/tinydrm/blob/master/include/drm/tinydrm/tinydrm-panel.h), [tinydrm-panel.c](https://github.com/notro/tinydrm/blob/master/tinydrm-panel.c)
-
-
 Documentation
 -------------
 
