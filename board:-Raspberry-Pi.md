@@ -23,6 +23,59 @@ dtoverlay=pitft28-resistive
 ```
 
 
+Development
+-----------
+
+I've built a kernel for those who want to try the out-of-tree drivers.
+This should preferrably been a 4.11 kernel, but it's rc2, so in the meantime I've patched up the rpi-4.10.y kernel.
+It contains the kernel headers making it possible to build drivers out of the box.
+
+Install with:
+```
+$ sudo REPO_URI=https://github.com/notro/rpi-firmware BRANCH=tinydrm rpi-update
+$ sudo reboot
+
+```
+
+Clone [tinydrm repo](https://github.com/notro/tinydrm):
+
+```
+$ git clone https://github.com/notro/tinydrm
+$ cd tinydrm/
+$ make
+$ sudo make install
+
+# even though depmod is run by the previous command, for some reason this is necessary
+$ sudo depmod
+
+```
+
+Example showing how to build and install one of the overlays:
+
+```
+$ sudo dtc -@ -I dts -O dtb -o /boot/overlays/mz61581.dtbo ~/work/tinydrm/tinydrm/rpi-overlays/mz61581-overlay.dts
+
+```
+
+Build the quick and dirty converted fbtft drivers:
+
+```
+$ cd tinydrm/fbtft
+$ make
+$ sudo make install && sudo depmod
+
+```
+
+Note: If using the out-of-tree converted fbtft drivers, remember to disable or delete the staging drivers:
+
+```
+# quick and dirty disable, if you don't need the staging version for testing/comparison
+$ sudo rm -r /lib/modules/$(uname -r)/kernel/drivers/staging/fbtft
+$ sudo depmod
+
+```
+
+
 Plymouth
 --------
 
