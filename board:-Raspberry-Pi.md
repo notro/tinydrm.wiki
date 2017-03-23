@@ -53,7 +53,7 @@ $ sudo depmod
 Example showing how to build and install one of the overlays:
 
 ```
-$ sudo dtc -@ -I dts -O dtb -o /boot/overlays/mz61581.dtbo ~/work/tinydrm/tinydrm/rpi-overlays/mz61581-overlay.dts
+$ sudo dtc -@ -I dts -O dtb -o /boot/overlays/mz61581.dtbo rpi-overlays/mz61581-overlay.dts
 
 ```
 
