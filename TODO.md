@@ -1,6 +1,6 @@
 These are comments from the review process that haven't been adressed, but should be considered.
 
-
+Daniel has summed it up: https://dri.freedesktop.org/docs/drm/gpu/todo.html#tinydrm
 
 drivers/gpu/drm/tinydrm/core/tinydrm-core.c
 -------------------------------------------
