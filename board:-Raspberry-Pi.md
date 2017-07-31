@@ -1,26 +1,11 @@
 4.9 kernel with tinydrm support
 -------------------------------
 
-I've built a kernel for the Raspberry Pi with backported tinydrm for those who want to test drive the mi0283qt driver ([details](https://github.com/notro/rpi-firmware/blob/tinydrm49/README.md)).
+The official Raspberry Pi kernel has support for tinydrm now: [PR2119](https://github.com/raspberrypi/linux/pull/2119)
 
-Install with:
-```
-sudo REPO_URI=https://github.com/notro/rpi-firmware BRANCH=tinydrm49 rpi-update
-```
+Device Tree overlays for rpi-display and pitft28 using the mi0283qt driver can be found here: https://github.com/notro/tinydrm/tree/master/rpi-overlays
 
-I've change two overlays so they use the new driver:
-
-/boot/config.txt
-```
-# Disable loading HAT Device Tree overlay from eeprom
-# this has to be before any other dtoverlay= or dtparam= directive
-dtoverlay=
-
-# Load one of the overlays that use the mi0283qt driver
-dtoverlay=rpi-display,rotation=180,speed=48000000,swapxy
-dtoverlay=pitft28-resistive
-
-```
+Here's compiled versions from my previous 4.9 build: https://github.com/notro/rpi-firmware/tree/tinydrm49/overlays
 
 
 Development
