@@ -26,7 +26,7 @@ I recently tried the same using X windows, but failed: https://github.com/anholt
 modetest
 --------
 
-modetest is a simple tool to test drm drivers.
+modetest is a simple tool to test drm drivers ([test image](https://commons.wikimedia.org/wiki/File:SMPTE_Color_Bars.svg)).
 
 Build
 ```
