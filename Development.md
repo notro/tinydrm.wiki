@@ -1,3 +1,27 @@
+Patches
+-------
+
+The drm subsystem is changing all the time, so base your patches on [linux-next](https://git.kernel.org/pub/scm/linux/kernel/git/next/linux-next.git/) or better [drm-misc:drm-misc-next](https://cgit.freedesktop.org/drm/drm-misc/) where the tinydrm patches are actually applied.
+
+[Select the recipients for your patch](https://www.kernel.org/doc/html/latest/process/submitting-patches.html#select-the-recipients-for-your-patch):
+```
+$ ./scripts/get_maintainer.pl some_new_tinydrm_driver.patch
+"Noralf Trønnes" <noralf@tronnes.org> (maintainer:DRM TINYDRM DRIVERS)
+David Airlie <airlied@linux.ie> (maintainer:DRM DRIVERS)
+dri-devel@lists.freedesktop.org (open list:DRM DRIVERS)
+linux-kernel@vger.kernel.org (open list)
+
+```
+(no need to include Dave, he won't be looking at it)
+
+Resources:
+- Mailinglist: [dri-devel](https://lists.freedesktop.org/archives/dri-devel/)
+- Patchwork DRI devel: https://patchwork.freedesktop.org/project/dri-devel/patches/
+- Video: [Write and Submit your first Linux kernel Patch](https://www.youtube.com/watch?v=LLBrBBImJt4)
+- [HOWTO do Linux kernel development](https://www.kernel.org/doc/html/latest/process/howto.html)
+- [Submitting patches: the essential guide to getting your code into the kernel](https://www.kernel.org/doc/html/latest/process/submitting-patches.html)
+
+
 Documentation
 -------------
 
