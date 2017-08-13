@@ -1,3 +1,5 @@
+(anyone with a github account can edit these pages, please contribute)
+
 Patches
 -------
 
