@@ -3,7 +3,7 @@ Mailing list
 ------------
 
 There's no specific mailinglist for tinydrm except for the dri-devel mailinglist for the whole Linux graphics subsystem.
-I will answer direct mail to noralf@tronnes.org, but I prefer you create a github issue since the answer I give will be available to google searches.
+Send email to noralf@tronnes.org and CC: dri-devel@lists.freedesktop.org, or create an issue here on github.
 
 
 New driver
