@@ -1,5 +1,64 @@
 (anyone with a github account can edit these pages, please contribute)
 
+Mailing list
+------------
+
+There's no specific mailinglist for tinydrm except for the dri-devel mailinglist for the whole Linux graphics subsystem.
+I will answer direct mail to noralf@tronnes.org, but I prefer you create a github issue since the answer I give will be available to google searches.
+
+
+New driver
+----------
+
+As a rule of thumb name the driver after the display controller: ili9320, st7735 etc., skip suffixes unless they're significant e.g. st7735r.
+If there's custom circuitry in front of the controller that changes the controller interface/protocol, then I guess we'll name the driver after the display or something.
+Put macros for commands/registers in the driver itself, but if it's a lot, put it in a headerfile alongside the driver (not include/drm/tinydrm/).
+
+Write the driver in a way that makes it easy to support for more displays. Here's an out-of-tree example: https://github.com/notro/tinydrm/blob/master/fb_ili9325.c
+
+Every driver needs a Device Tree binding document supplied as a separate patch. The display is given a compatible string that matches the display, not the controller.
+If the controller is _very_ simple configuration wise, so it can be represented with a few Device Tree properties, then we can have a compatible string for the controller itself.
+ssd1307 is an example of such a controller 
+([binding](https://www.kernel.org/doc/Documentation/devicetree/bindings/display/ssd1307fb.txt), 
+[driver](http://elixir.free-electrons.com/linux/latest/source/drivers/video/fbdev/ssd1307fb.c)).
+
+Some controllers have very similar/identical commands/registers and can share a driver, like ili9320/ili9325 and ili9340/ili9341.
+
+If you're uncertain, better ask first than to have to redo it after patch review.
+
+
+**MIPI DCS/DBI**
+
+Some controllers are [MIPI DCS](https://www.tonylabs.com/wp-content/uploads/MIPI_DCS_specification_v1.02.00.pdf) (Display Command Set), DBI (Display Bus Interface) compatible. Easily spotted by the 0x2a, 0x2b, 0x2c commands for setting the GRAM write window.
+
+There's a lot of displays with MIPI DCS/DBI compatible controllers out there, and that's the reason I don't want one big mipi-dbi driver that supports all these displays. Instead create a driver for the controller and put the command macro definitions inside the driver. These drivers can use the mipi-dbi library.
+
+
+**Parallel bus**
+
+Most MIPI DBI controller supports an Intel 8080 type parallel databus. Linux doesn't have a subsystem for such a bus and driving the bus using regular gpios is very slow, much slower than spi with dma. Some boards like the Raspberry Pi have a hardware bus (SMI) that could speed this up, but I haven't got the time to write a new Linux bus.
+
+
+**Monochrome/greyscale**
+
+DRM_FORMAT_XRGB8888 is the emulation format for these displays so they can work with all kinds of userspace. There's no monochrome or greyscale formats yet, but work is being done in this area.
+
+
+**Caveat**
+
+Don't look at mi0283qt for how to enable/disable the controller. It uses devm_add_action() to cleanup, better use .enable()/.disable(). I haven't gotten around to rectify this yet. mi0283qt was the first driver out, and in hindsight I should probably called it ili9341. Don't add ili9341 displays to this driver, add an ili9341 driver instead.
+
+
+Example patchset adding a new driver:
+
+- [[PATCH v4 0/5] Support for LEGO MINDSTORMS EV3 LCD display](https://lists.freedesktop.org/archives/dri-devel/2017-August/149613.html)
+- [[PATCH v4 1/5] drm/tinydrm: Generalize tinydrm_xrgb8888_to_gray8()](https://lists.freedesktop.org/archives/dri-devel/2017-August/149614.html)
+- [[PATCH v4 2/5] dt-bindings: add binding for Sitronix ST7586 display panels](https://lists.freedesktop.org/archives/dri-devel/2017-August/149615.html)
+- [[PATCH v4 3/5] drm/tinydrm: add support for LEGO MINDSTORMS EV3 LCD](https://lists.freedesktop.org/archives/dri-devel/2017-August/149616.html)
+- [[PATCH v4 4/5] ARM: dts: da850-lego-ev3: Add node for LCD display](https://lists.freedesktop.org/archives/dri-devel/2017-August/149617.html)
+- [[PATCH v4 5/5] ARM: davinci_all_defconfig: enable tinydrm and ST7586](https://lists.freedesktop.org/archives/dri-devel/2017-August/149618.html)
+
+
 Patches
 -------
 
@@ -14,7 +73,7 @@ dri-devel@lists.freedesktop.org (open list:DRM DRIVERS)
 linux-kernel@vger.kernel.org (open list)
 
 ```
-(no need to include Dave, he won't be looking at it)
+(Dave can be skipped)
 
 Resources:
 - Mailinglist: [dri-devel](https://lists.freedesktop.org/archives/dri-devel/)
