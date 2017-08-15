@@ -96,7 +96,7 @@ Only one driver has been converted so far, and that's fb_ili9341 which is now ca
 I have no plans to personally convert fbtft drivers to tinydrm.
 In [this repo](https://github.com/notro/tinydrm/tree/master/fbtft) I did a conversion of the fbtft module to tinydrm, but that was just some testing, don't use that.
 
-See: [wiki/fbtft](wiki/fbtft)
+See: [fbtft](fbtft)
 
 Documentation
 -------------
