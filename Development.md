@@ -1,4 +1,3 @@
-(anyone with a github account can edit these pages, please contribute)
 
 Mailing list
 ------------
@@ -12,7 +11,7 @@ New driver
 
 As a rule of thumb name the driver after the display controller: ili9320, st7735 etc., skip suffixes unless they're significant e.g. st7735r.
 If there's custom circuitry in front of the controller that changes the controller interface/protocol, then I guess we'll name the driver after the display or something.
-Put macros for commands/registers in the driver itself, but if it's a lot, put it in a headerfile alongside the driver (not include/drm/tinydrm/).
+Put macros for commands/registers (only the ones you use) in the driver itself, but if it's a lot, put it in a headerfile alongside the driver (not include/drm/tinydrm/).
 
 Write the driver in a way that makes it easy to support for more displays. Here's an out-of-tree example: https://github.com/notro/tinydrm/blob/master/fb_ili9325.c
 
