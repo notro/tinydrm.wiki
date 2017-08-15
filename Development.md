@@ -93,6 +93,7 @@ fbtft
 tinydrm was created because fbtft couldn't move out of staging due to fbdev being closed to new drivers. 
 This means that the fbtft drivers have to be converted to tinydrm.
 Only one driver has been converted so far, and that's fb_ili9341 which is now called mi0283qt. I really should have called it ili9341 instead (more in the caveat heading above).
+
 I have no plans to personally convert fbtft drivers to tinydrm.
 In [this repo](https://github.com/notro/tinydrm/tree/master/fbtft) I did a conversion of the fbtft module to tinydrm, but that was just some testing, don't use that.
 
