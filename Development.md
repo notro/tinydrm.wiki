@@ -49,6 +49,11 @@ DRM_FORMAT_XRGB8888 is the emulation format for these displays so they can work 
 Don't look at mi0283qt for how to enable/disable the controller. It uses devm_add_action() to cleanup, better use .enable()/.disable(). I haven't gotten around to rectify this yet. mi0283qt was the first driver out, and in hindsight I should probably called it ili9341. Don't add ili9341 displays to this driver, add an ili9341 driver instead.
 
 
+**Driver Maintainer**
+
+I really prefer a [MAINTAINERS](https://github.com/torvalds/linux/blob/master/MAINTAINERS) entry for drivers. This way someone with knowledge about the driver/controller/display can have a say about the changes before they go in. It also helps me to get ack's on tindyrm changes that I make, since I can't apply patches without someone having agreed first.
+
+
 Example patchset adding a new driver:
 
 - [[PATCH v4 0/5] Support for LEGO MINDSTORMS EV3 LCD display](https://lists.freedesktop.org/archives/dri-devel/2017-August/149613.html)
