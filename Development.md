@@ -66,7 +66,7 @@ Example patchset adding a new driver:
 Patches
 -------
 
-The drm subsystem is changing all the time, so base your patches on [linux-next](https://git.kernel.org/pub/scm/linux/kernel/git/next/linux-next.git/) or better [drm-misc:drm-misc-next](https://cgit.freedesktop.org/drm/drm-misc/) where the tinydrm patches are actually applied.
+The drm subsystem is changing all the time, so base your patches on [drm-misc:drm-misc-next](https://cgit.freedesktop.org/drm/drm-misc/) where the tinydrm patches are actually applied.
 
 [Select the recipients for your patch](https://www.kernel.org/doc/html/latest/process/submitting-patches.html#select-the-recipients-for-your-patch):
 ```
