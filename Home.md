@@ -4,8 +4,6 @@
 
 It provides a foundation for converting the [fbtft](https://github.com/notro/fbtft/wiki) drivers in [drivers/staging/fbtft](http://lxr.free-electrons.com/source/drivers/staging/fbtft/) to DRM.
 
-tinydrm is also backported to 4.9: https://github.com/notro/linux/tree/tinydrm-49 (I dropped suspend/resume since that won't be used on the Pi)
-
 This github [repo](https://github.com/notro/tinydrm) will contain [out-of-tree](https://www.kernel.org/doc/Documentation/kbuild/modules.txt) drivers.
 
 Announcements are made in [Issue #2](https://github.com/notro/tinydrm/issues/2)
