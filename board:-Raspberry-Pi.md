@@ -11,9 +11,12 @@ Here's compiled versions from my previous 4.9 build: https://github.com/notro/rp
 Development
 -----------
 
-I've built a kernel for those who want to try the out-of-tree drivers.
+~I've built a kernel for those who want to try the out-of-tree drivers.
 This should preferrably been a 4.11 kernel, but it's rc2, so in the meantime I've patched up the rpi-4.10.y kernel.
-It contains the kernel headers making it possible to build drivers out of the box.
+It contains the kernel headers making it possible to build drivers out of the box.~
+
+09.10.2017  
+I'm unable to keep providing such a kernel, too much on my plate. I have rebased the repo on Linux 4.14 so this development kernel doesn't work except if you checkout the last working commit that I have tagged with [4.11](https://github.com/notro/tinydrm/tree/4.11).
 
 Install with:
 ```
