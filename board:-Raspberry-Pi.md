@@ -11,19 +11,23 @@ Here's compiled versions from my previous 4.9 build: https://github.com/notro/rp
 Development
 -----------
 
-~I've built a kernel for those who want to try the out-of-tree drivers.
-This should preferrably been a 4.11 kernel, but it's rc2, so in the meantime I've patched up the rpi-4.10.y kernel.
-It contains the kernel headers making it possible to build drivers out of the box.~
+Here's a receipe for building the out-of-tree drivers on the Raspberry Pi itself.
 
-09.10.2017  
-I'm unable to keep providing such a kernel, too much on my plate. I have rebased the repo on Linux 4.14 so this development kernel doesn't work except if you checkout the last working commit that I have tagged with [4.11](https://github.com/notro/tinydrm/tree/4.11).
-
-Install with:
+Install [experimental rpi-4.14 kernel](https://www.raspberrypi.org/forums/viewtopic.php?f=29&t=197689) to match this repo:
 ```
-$ sudo REPO_URI=https://github.com/notro/rpi-firmware BRANCH=tinydrm rpi-update
+$ sudo BRANCH=next rpi-update
 $ sudo reboot
 
 ```
+(skip ```BRANCH=next``` when the official kernel release has moved from 4.9 to 4.14)
+
+We use [rpi-source](https://github.com/notro/rpi-source/wiki) to get the kernel headers for an rpi-update installed kernel:
+```
+$ sudo wget https://raw.githubusercontent.com/notro/rpi-source/master/rpi-source -O /usr/bin/rpi-source && sudo chmod +x /usr/bin/rpi-source && /usr/bin/rpi-source -q --tag-update
+$ rpi-source --skip-gcc
+
+```
+
 
 Clone [tinydrm repo](https://github.com/notro/tinydrm):
 
@@ -36,6 +40,9 @@ $ sudo make install
 # even though depmod is run by the previous command, for some reason this is necessary
 $ sudo depmod
 
+# Verify that the driver is in place
+$ modinfo <drivername>
+
 ```
 
 Example showing how to build and install one of the overlays:
@@ -45,23 +52,7 @@ $ sudo dtc -@ -I dts -O dtb -o /boot/overlays/mz61581.dtbo rpi-overlays/mz61581-
 
 ```
 
-Build the quick and dirty converted fbtft drivers:
-
-```
-$ cd tinydrm/fbtft
-$ make
-$ sudo make install && sudo depmod
-
-```
-
-Note: If using the out-of-tree converted fbtft drivers, remember to disable or delete the staging drivers:
-
-```
-# quick and dirty disable, if you don't need the staging version for testing/comparison
-$ sudo rm -r /lib/modules/$(uname -r)/kernel/drivers/staging/fbtft
-$ sudo depmod
-
-```
+A driver consists of a ```driver.c``` and an entry in [Kbuild](https://github.com/notro/tinydrm/blob/master/Kbuild): ```obj-m	+= driver.o```
 
 
 Plymouth
