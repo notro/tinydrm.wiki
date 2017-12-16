@@ -55,6 +55,59 @@ $ sudo dtc -@ -I dts -O dtb -o /boot/overlays/mz61581.dtbo rpi-overlays/mz61581-
 A driver consists of a ```driver.c``` and an entry in [Kbuild](https://github.com/notro/tinydrm/blob/master/Kbuild): ```obj-m	+= driver.o```
 
 
+Caveat with spi0 pinmuxing on Pi3 in mainline
+---------------------------------------------
+
+All but Pi3 sets up spi pinmuxing by default:  
+(downstream label: spi0, mainline label: spi)
+
+```
+arch/arm/boot/dts/bcm2835-rpi.dtsi:
+
+&gpio {
+	pinctrl-names = "default";
+
+	gpioout: gpioout {
+		brcm,pins = <6>;
+		brcm,function = <BCM2835_FSEL_GPIO_OUT>;
+	};
+
+	alt0: alt0 {
+		brcm,pins = <4 5 7 8 9 10 11>;
+		brcm,function = <BCM2835_FSEL_ALT0>;
+	};
+};
+
+arch/arm/boot/dts/bcm2835-rpi-a.dts:    pinctrl-0 = <&gpioout &alt0 &i2s_alt2>;
+arch/arm/boot/dts/bcm2835-rpi-a-plus.dts:       pinctrl-0 = <&gpioout &alt0 &i2s_alt0>;
+arch/arm/boot/dts/bcm2835-rpi-b.dts:    pinctrl-0 = <&gpioout &alt0>;
+arch/arm/boot/dts/bcm2835-rpi-b-plus.dts:       pinctrl-0 = <&gpioout &alt0 &i2s_alt0>;
+arch/arm/boot/dts/bcm2835-rpi-b-rev2.dts:       pinctrl-0 = <&gpioout &alt0 &i2s_alt2>;
+arch/arm/boot/dts/bcm2835-rpi-zero.dts: pinctrl-0 = <&gpioout &alt0 &i2s_alt0>;
+arch/arm/boot/dts/bcm2835-rpi-zero-w.dts:       pinctrl-0 = <&gpioout &alt0>;
+arch/arm/boot/dts/bcm2836-rpi-2-b.dts:  pinctrl-0 = <&gpioout &alt0 &i2s_alt0>;
+
+```
+
+On Pi3 with a mainline kernel/dtb this is needed:
+```
+&spi {
+	pinctrl-names = "default";
+	pinctrl-0 = <&spi0_gpio7>;
+};
+
+$ sudo cat /sys/kernel/debug/pinctrl/pinctrl-handles
+Requested pin control handlers their pinmux maps:
+device: 20204000.spi current state: default
+  state: default
+    type: MUX_GROUP controller pinctrl-bcm2835 group: gpio7 (7) function: alt0 (4)
+    type: MUX_GROUP controller pinctrl-bcm2835 group: gpio8 (8) function: alt0 (4)
+    type: MUX_GROUP controller pinctrl-bcm2835 group: gpio9 (9) function: alt0 (4)
+    type: MUX_GROUP controller pinctrl-bcm2835 group: gpio10 (10) function: alt0 (4)
+    type: MUX_GROUP controller pinctrl-bcm2835 group: gpio11 (11) function: alt0 (4)
+
+```
+
 Plymouth
 --------
 
