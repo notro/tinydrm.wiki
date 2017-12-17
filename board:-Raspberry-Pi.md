@@ -55,47 +55,67 @@ $ sudo dtc -@ -I dts -O dtb -o /boot/overlays/mz61581.dtbo rpi-overlays/mz61581-
 A driver consists of a ```driver.c``` and an entry in [Kbuild](https://github.com/notro/tinydrm/blob/master/Kbuild): ```obj-m	+= driver.o```
 
 
-Caveat with spi0 pinmuxing on Pi3 in mainline
----------------------------------------------
+Device Tree overlay in mainline
+-------------------------------
 
-All but Pi3 sets up spi pinmuxing by default:  
-(downstream label: spi0, mainline label: spi)
+It is possible to have the firmware bootloader apply Device Tree overlays on mainline DTB's with a small hack.
 
-```
-arch/arm/boot/dts/bcm2835-rpi.dtsi:
-
-&gpio {
-	pinctrl-names = "default";
-
-	gpioout: gpioout {
-		brcm,pins = <6>;
-		brcm,function = <BCM2835_FSEL_GPIO_OUT>;
-	};
-
-	alt0: alt0 {
-		brcm,pins = <4 5 7 8 9 10 11>;
-		brcm,function = <BCM2835_FSEL_ALT0>;
-	};
-};
-
-arch/arm/boot/dts/bcm2835-rpi-a.dts:    pinctrl-0 = <&gpioout &alt0 &i2s_alt2>;
-arch/arm/boot/dts/bcm2835-rpi-a-plus.dts:       pinctrl-0 = <&gpioout &alt0 &i2s_alt0>;
-arch/arm/boot/dts/bcm2835-rpi-b.dts:    pinctrl-0 = <&gpioout &alt0>;
-arch/arm/boot/dts/bcm2835-rpi-b-plus.dts:       pinctrl-0 = <&gpioout &alt0 &i2s_alt0>;
-arch/arm/boot/dts/bcm2835-rpi-b-rev2.dts:       pinctrl-0 = <&gpioout &alt0 &i2s_alt2>;
-arch/arm/boot/dts/bcm2835-rpi-zero.dts: pinctrl-0 = <&gpioout &alt0 &i2s_alt0>;
-arch/arm/boot/dts/bcm2835-rpi-zero-w.dts:       pinctrl-0 = <&gpioout &alt0>;
-arch/arm/boot/dts/bcm2836-rpi-2-b.dts:  pinctrl-0 = <&gpioout &alt0 &i2s_alt0>;
+This will tell the dtc compiler to add symbols to the dtb:
+```diff
+diff --git a/arch/arm/boot/dts/Makefile b/arch/arm/boot/dts/Makefile
+index d0381e9caf21..712c4698f645 100644
+--- a/arch/arm/boot/dts/Makefile
++++ b/arch/arm/boot/dts/Makefile
+@@ -1105,3 +1105,5 @@ dtb-$(CONFIG_ARCH_ASPEED) += aspeed-bmc-opp-palmetto.dtb \
+        aspeed-bmc-opp-romulus.dtb \
+        aspeed-ast2500-evb.dtb
+ endif
++
++DTC_FLAGS ?= -@ -H epapr
 
 ```
+Maybe it's possible to do this instead: DTC_FLAGS="-@ -H epapr" ARCH=arm make dtbs
 
-On Pi3 with a mainline kernel/dtb this is needed:
+Downstream uses spi0 as label, whereas mainline uses spi, fix that.
+Also enable dma on the spi controller:
+```diff
+diff --git a/arch/arm/boot/dts/bcm283x.dtsi b/arch/arm/boot/dts/bcm283x.dtsi
+index 013431e3d7c3..af4d63f92b79 100644
+--- a/arch/arm/boot/dts/bcm283x.dtsi
++++ b/arch/arm/boot/dts/bcm283x.dtsi
+@@ -405,7 +405,9 @@
+                        status = "disabled";
+                };
+
+-               spi: spi@7e204000 {
++               spi0: spi@7e204000 {
++                       dmas = <&dma 6>, <&dma 7>;
++                       dma-names = "tx", "rx";
+                        compatible = "brcm,bcm2835-spi";
+                        reg = <0x7e204000 0x1000>;
+                        interrupts = <2 22>;
+
 ```
-&spi {
-	pinctrl-names = "default";
-	pinctrl-0 = <&spi0_gpio7>;
-};
 
+spi0 pinmux isn't setup by default on Pi3 as it's done on the others, so we need to do that:
+```diff
+diff --git a/arch/arm/boot/dts/bcm2837-rpi-3-b.dts b/arch/arm/boot/dts/bcm2837-rpi-3-b.dts
+index a8844d033b3f..dce693faed6e 100644
+--- a/arch/arm/boot/dts/bcm2837-rpi-3-b.dts
++++ b/arch/arm/boot/dts/bcm2837-rpi-3-b.dts
+@@ -60,3 +60,8 @@
+        status = "okay";
+        bus-width = <4>;
+ };
++
++&spi0 {
++       pinctrl-names = "default";
++       pinctrl-0 = <&spi0_gpio7>;
++};
+
+```
+Show pinmux:
+```
 $ sudo cat /sys/kernel/debug/pinctrl/pinctrl-handles
 Requested pin control handlers their pinmux maps:
 device: 20204000.spi current state: default
@@ -107,6 +127,7 @@ device: 20204000.spi current state: default
     type: MUX_GROUP controller pinctrl-bcm2835 group: gpio11 (11) function: alt0 (4)
 
 ```
+
 
 Plymouth
 --------
