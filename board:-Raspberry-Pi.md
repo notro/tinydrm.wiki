@@ -74,7 +74,7 @@ index d0381e9caf21..712c4698f645 100644
 +DTC_FLAGS ?= -@ -H epapr
 
 ```
-Maybe it's possible to do this instead: DTC_FLAGS="-@ -H epapr" ARCH=arm make dtbs
+Maybe it's possible to do this instead: ```DTC_FLAGS="-@ -H epapr" ARCH=arm make dtbs```
 
 Downstream uses spi0 as label, whereas mainline uses spi. Add spi0 label to work with existing overlays.
 Also enable dma on the spi controller:
