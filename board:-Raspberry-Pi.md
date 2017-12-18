@@ -76,7 +76,7 @@ index d0381e9caf21..712c4698f645 100644
 ```
 Maybe it's possible to do this instead: DTC_FLAGS="-@ -H epapr" ARCH=arm make dtbs
 
-Downstream uses spi0 as label, whereas mainline uses spi, fix that.
+Downstream uses spi0 as label, whereas mainline uses spi. Add spi0 label to work with existing overlays.
 Also enable dma on the spi controller:
 ```diff
 diff --git a/arch/arm/boot/dts/bcm283x.dtsi b/arch/arm/boot/dts/bcm283x.dtsi
@@ -88,7 +88,7 @@ index 013431e3d7c3..af4d63f92b79 100644
                 };
 
 -               spi: spi@7e204000 {
-+               spi0: spi@7e204000 {
++               spi0: spi: spi@7e204000 {
 +                       dmas = <&dma 6>, <&dma 7>;
 +                       dma-names = "tx", "rx";
                         compatible = "brcm,bcm2835-spi";
@@ -97,7 +97,7 @@ index 013431e3d7c3..af4d63f92b79 100644
 
 ```
 
-spi0 pinmux isn't setup by default on Pi3 as it's done on the others, so we need to do that:
+spi pinmux isn't setup by default on Pi3 as it's done on the others, so we need to do that:
 ```diff
 diff --git a/arch/arm/boot/dts/bcm2837-rpi-3-b.dts b/arch/arm/boot/dts/bcm2837-rpi-3-b.dts
 index a8844d033b3f..dce693faed6e 100644
@@ -108,7 +108,7 @@ index a8844d033b3f..dce693faed6e 100644
         bus-width = <4>;
  };
 +
-+&spi0 {
++&spi {
 +       pinctrl-names = "default";
 +       pinctrl-0 = <&spi0_gpio7>;
 +};
