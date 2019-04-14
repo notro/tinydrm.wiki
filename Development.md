@@ -336,17 +336,14 @@ READ_DDB_CONTINUE(A8h): 00 (0b0)
 ```
 
 
-**regmap**
+**SPI trace**
 
-Regmap isn't currently used in tinydrm, but might be used as a way to represent a LCD register.
-
-Event tracing can be used see what's been written to the registers:
+Event tracing can be used see what's been written to the controller:
 ```
-#enable
-echo 1 | sudo tee /sys/kernel/debug/tracing/events/regmap/regmap_reg_write/enable
-echo 1 | sudo tee /sys/kernel/debug/tracing/events/regmap/regmap_reg_read/enable
+#enable (use spi_transfer_stop for rx result)
+echo 1 | sudo tee /sys/kernel/debug/tracing/events/spi/spi_transfer_start/enable
 
-#disable
+#disable all
 echo | sudo tee /sys/kernel/debug/tracing/set_event
 
 #start
