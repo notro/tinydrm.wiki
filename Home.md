@@ -1,26 +1,20 @@
-(anyone with a github account can edit these pages, please contribute)
+tinydrm is now gone as a concept (no tinydrm kernel module). The functionality is sprinkled over the other DRM helper modules. 
 
-[tinydrm](https://github.com/torvalds/linux/tree/master/drivers/gpu/drm/tinydrm) is a DRM helper library for tiny displays.
+Tiny graphics drivers now live in [drivers/gpu/drm/tiny](https://github.com/torvalds/linux/tree/master/drivers/gpu/drm/tiny) (since 5.4).
 
-It provides a foundation for converting the [fbtft](https://github.com/notro/fbtft/wiki) drivers in [drivers/staging/fbtft](http://lxr.free-electrons.com/source/drivers/staging/fbtft/) to DRM.
+fbtft/fbdev vs. DRM
+-------------------
 
-This github [repo](https://github.com/notro/tinydrm) will contain [out-of-tree](https://www.kernel.org/doc/Documentation/kbuild/modules.txt) drivers.
+- DRM updates the display when userspace asks for it - fbtft does it at fixed intervals when video memory is written to (fps parameter)
 
-Announcements are made in [Issue #2](https://github.com/notro/tinydrm/issues/2)
+- fbtft can only update full width areas of the display - DRM doesn't have this restriction.
 
-fbtft vs. tinydrm
------------------
-
-- tinydrm updates the display when userspace asks for it - fbtft does it at fixed intervals when video memory is written to (fps parameter)
-
-- fbtft can only update full width areas of the display - tinydrm doesn't have this restriction.
-
-- fbtft turns on the display when probed - tinydrm turns on the display when first used.
+- fbtft turns on the display when probed - DRM turns on the display when first used.
 
 - fbtft _rotate_ property changed name to _rotation_
 
-- tinydrm supports double-buffering/page-flips
+- DRM supports double-buffering/page-flips
 
-- tinydrm supports rendering on a GPU and scanout on the display (PRIME)
+- DRM supports rendering on a GPU and scanout on the display (PRIME)
 
-tinydrm has fbdev emulation support (for fbcon)
+DRM has fbdev emulation support.
