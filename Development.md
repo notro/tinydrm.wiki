@@ -1,19 +1,11 @@
 
-Mailing list
-------------
-
-There's no specific mailinglist for tinydrm except for the dri-devel mailinglist for the whole Linux graphics subsystem.
-Send email to noralf@tronnes.org and CC: dri-devel@lists.freedesktop.org, or create an issue here on github.
-
-
 New driver
 ----------
 
 As a rule of thumb name the driver after the display controller: ili9320, st7735 etc., skip suffixes unless they're significant e.g. st7735r.
-If there's custom circuitry in front of the controller that changes the controller interface/protocol, then I guess we'll name the driver after the display or something.
-Put macros for commands/registers (only the ones you use) in the driver itself, but if it's a lot, put it in a headerfile alongside the driver (not include/drm/tinydrm/).
+Put macros for commands/registers (only the ones you use) in the driver itself.
 
-Write the driver in a way that makes it easy to support for more displays. Here's an out-of-tree example: https://github.com/notro/tinydrm/blob/master/fb_ili9325.c
+Write the driver in a way that makes it easy to support for more displays. Here's an out-of-tree example: https://github.com/notro/tinydrm/blob/master/ili9325.c
 
 Every driver needs a Device Tree binding document supplied as a separate patch. The display is given a compatible string that matches the display, not the controller.
 If the controller is _very_ simple configuration wise, so it can be represented with a few Device Tree properties, then we can have a compatible string for the controller itself.
@@ -22,8 +14,6 @@ ssd1307 is an example of such a controller
 [driver](http://elixir.free-electrons.com/linux/latest/source/drivers/video/fbdev/ssd1307fb.c)).
 
 Some controllers have very similar/identical commands/registers and can share a driver, like ili9320/ili9325 and ili9340/ili9341.
-
-If you're uncertain, better ask first than to have to redo it after patch review.
 
 
 **MIPI DCS/DBI**
@@ -43,26 +33,6 @@ Most MIPI DBI controller supports an Intel 8080 type parallel databus. Linux doe
 DRM_FORMAT_XRGB8888 is the emulation format for these displays so they can work with all kinds of userspace. There's no monochrome or greyscale formats yet, but work is being done in this area.
 
 
-**Caveat**
-
-Don't look at mi0283qt for how to enable/disable the controller. It uses devm_add_action() to cleanup, better use .enable()/.disable(). I haven't gotten around to rectify this yet. mi0283qt was the first driver out, and in hindsight I should probably called it ili9341. Don't add ili9341 displays to this driver, add an ili9341 driver instead.
-
-
-**Driver Maintainer**
-
-I really prefer a [MAINTAINERS](https://github.com/torvalds/linux/blob/master/MAINTAINERS) entry for drivers. This way someone with knowledge about the driver/controller/display can have a say about the changes before they go in. It also helps me to get ack's on tindyrm changes that I make, since I can't apply patches without someone having agreed first.
-
-
-Example patchset adding a new driver:
-
-- [[PATCH v4 0/5] Support for LEGO MINDSTORMS EV3 LCD display](https://lists.freedesktop.org/archives/dri-devel/2017-August/149613.html)
-- [[PATCH v4 1/5] drm/tinydrm: Generalize tinydrm_xrgb8888_to_gray8()](https://lists.freedesktop.org/archives/dri-devel/2017-August/149614.html)
-- [[PATCH v4 2/5] dt-bindings: add binding for Sitronix ST7586 display panels](https://lists.freedesktop.org/archives/dri-devel/2017-August/149615.html)
-- [[PATCH v4 3/5] drm/tinydrm: add support for LEGO MINDSTORMS EV3 LCD](https://lists.freedesktop.org/archives/dri-devel/2017-August/149616.html)
-- [[PATCH v4 4/5] ARM: dts: da850-lego-ev3: Add node for LCD display](https://lists.freedesktop.org/archives/dri-devel/2017-August/149617.html)
-- [[PATCH v4 5/5] ARM: davinci_all_defconfig: enable tinydrm and ST7586](https://lists.freedesktop.org/archives/dri-devel/2017-August/149618.html)
-
-
 Patches
 -------
 
@@ -70,7 +40,7 @@ The drm subsystem is changing all the time, so base your patches on [drm-misc:dr
 
 [Select the recipients for your patch](https://www.kernel.org/doc/html/latest/process/submitting-patches.html#select-the-recipients-for-your-patch):
 ```
-$ ./scripts/get_maintainer.pl some_new_tinydrm_driver.patch
+$ ./scripts/get_maintainer.pl some_new_driver.patch
 "Noralf Trønnes" <noralf@tronnes.org> (maintainer:DRM TINYDRM DRIVERS)
 David Airlie <airlied@linux.ie> (maintainer:DRM DRIVERS)
 dri-devel@lists.freedesktop.org (open list:DRM DRIVERS)
@@ -91,11 +61,7 @@ fbtft
 -----
 
 tinydrm was created because fbtft couldn't move out of staging due to fbdev being closed to new drivers. 
-This means that the fbtft drivers have to be converted to tinydrm.
-Only one driver has been converted so far, and that's fb_ili9341 which is now called mi0283qt. I really should have called it ili9341 instead (more in the caveat heading above).
-
-I have no plans to personally convert fbtft drivers to tinydrm.
-In [this repo](https://github.com/notro/tinydrm/tree/master/fbtft) I did a conversion of the fbtft module to tinydrm, but that was just some testing, don't use that.
+This means that the fbtft drivers have to be converted to DRM.
 
 See: [fbtft](fbtft)
 
@@ -116,10 +82,6 @@ Result is in Documentation/output.
 PRIME
 -----
 
-I did a test some months back using a hacked modetest rendering a dumb buffer on vc4 and scanned out with tinydrm. This worked.
-
-I recently tried the same using X windows, but failed: https://github.com/anholt/linux/issues/10
-
 - https://01.org/linuxgraphics/gfx-docs/drm/gpu/drm-mm.html#prime-buffer-sharing
 - https://dri.freedesktop.org/docs/drm/driver-api/dma-buf.html
 
@@ -127,22 +89,20 @@ I recently tried the same using X windows, but failed: https://github.com/anholt
 modetest
 --------
 
-modetest is a simple tool to test drm drivers ([test image](https://commons.wikimedia.org/wiki/File:SMPTE_Color_Bars.svg)).
+[modetest](https://gitlab.freedesktop.org/mesa/drm/blob/master/tests/modetest/modetest.c) is a simple tool to test drm drivers ([test image](https://commons.wikimedia.org/wiki/File:SMPTE_Color_Bars.svg)).
 
 Build
 ```
-$ sudo apt-get -y install autoconf libtool xutils-dev libpthread-stubs0-dev
-
-$ git clone https://github.com/freedreno/libdrm
+$ sudo apt install meson libtool xutils-dev
+$ git clone https://gitlab.freedesktop.org/mesa/drm.git libdrm
 $ cd libdrm
-$ ./autogen.sh
-$ make
-
+$ meson builddir/
+$ ninja -C builddir/ install
 ```
 
 Find connector id
 ```
-$ ./tests/modetest/modetest -M "mi0283qt" -c
+$ libdrm/builddir/tests/modetest/modetest -M "mi0283qt" -c
 
 Connectors:
 id      encoder status          name            size (mm)       modes   encoders
@@ -160,7 +120,7 @@ id      encoder status          name            size (mm)       modes   encoders
 
 Display a test image
 ```
-$ ./tests/modetest/modetest -M "mi0283qt" -s 25:320x240@RG16
+$ modetest -M "mi0283qt" -s 25:320x240@RG16
 setting mode 320x240-0Hz@RG16 on connectors 25, crtc 27
 
 <press enter to stop>
@@ -169,7 +129,7 @@ setting mode 320x240-0Hz@RG16 on connectors 25, crtc 27
 
 How fast is it
 ```
-$ ./tests/modetest/modetest -M "mi0283qt" -s 25:320x240@RG16 -v
+$ modetest -M "mi0283qt" -s 25:320x240@RG16 -v
 setting mode 320x240-0Hz@RG16 on connectors 25, crtc 27
 freq: 31.44Hz
 freq: 31.44Hz
@@ -178,6 +138,11 @@ freq: 31.44Hz
 freq: 31.44Hz
 
 <press enter to stop>
+```
+
+Verbose modetest:
+```
+$ LIBGL_DEBUG=verbose modetest
 ```
 
 
@@ -432,3 +397,8 @@ static int __init hy28a_register(void)
 ```
 gpiod_add_lookup_table() isn't exported so this can't be done from a loadable module.
 
+
+Other stuff
+-----------
+
+There's a discussion regarding drm and backlight: [KMS backlight ABI proposition](https://lists.freedesktop.org/archives/dri-devel/2017-February/133206.html)
