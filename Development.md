@@ -16,7 +16,8 @@ ssd1307 is an example of such a controller
 Some controllers have very similar/identical commands/registers and can share a driver, like ili9320/ili9325 and ili9340/ili9341.
 
 
-**MIPI DCS/DBI**
+MIPI DCS/DBI
+------------
 
 Some controllers are [MIPI DCS](https://www.tonylabs.com/wp-content/uploads/MIPI_DCS_specification_v1.02.00.pdf) (Display Command Set), DBI (Display Bus Interface) compatible. Easily spotted by the 0x2a, 0x2b, 0x2c commands for setting the GRAM write window.
 
@@ -301,7 +302,8 @@ READ_DDB_CONTINUE(A8h): 00 (0b0)
 ```
 
 
-**SPI trace**
+SPI trace
+---------
 
 Event tracing can be used see what's been written to the controller:
 ```
